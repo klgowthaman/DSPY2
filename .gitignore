@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.toast
+.history
+.virtualenv
+backend/venv/
+backend/chroma_data/
+backend/uploads/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+.npm
+*.log
+
+# Environment files
+.env
+backend/.env
+.env.local
+.env.*.local
+
+# Databases & Vector DBs
+chroma_data/
+uploads/
+*.db
+*.sqlite3
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db

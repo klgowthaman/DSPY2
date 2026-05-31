@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-text font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border-subtle rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-dark;
+  }
+
+  ::selection {
+    @apply bg-white/20;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-white/30 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-white text-black hover:bg-white/90 active:bg-white/80;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-muted hover:text-text hover:bg-card border border-border;
+  }
+
+  .btn-danger {
+    @apply btn bg-transparent text-danger border border-danger/40 hover:bg-danger/10;
+  }
+
+  .input {
+    @apply w-full bg-card border border-border rounded px-3 py-2 text-sm text-text placeholder-muted-dark focus:outline-none focus:border-white/40 transition-colors duration-150;
+  }
+
+  .label {
+    @apply block text-xs font-medium text-muted uppercase tracking-wider mb-1.5;
+  }
+
+  .card {
+    @apply bg-card border border-border rounded-lg;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-2xs font-medium uppercase tracking-wider;
+  }
+
+  .badge-active {
+    @apply badge bg-white/10 text-white border border-white/20;
+  }
+
+  .badge-inactive {
+    @apply badge bg-white/5 text-muted border border-border;
+  }
+
+  .divider {
+    @apply border-t border-border;
+  }
+
+  .table-header {
+    @apply text-2xs font-medium text-muted uppercase tracking-wider;
+  }
+
+  .sidebar-item {
+    @apply flex items-center gap-3 px-3 py-2 rounded text-sm text-muted hover:text-text hover:bg-card transition-colors duration-150 cursor-pointer;
+  }
+
+  .sidebar-item-active {
+    @apply sidebar-item text-text bg-card border border-border;
+  }
+}
