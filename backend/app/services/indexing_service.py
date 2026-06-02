@@ -29,8 +29,8 @@ async def start_indexing(project_id: str):
             gh_items = await asyncio.get_event_loop().run_in_executor(
                 None,
                 fetch_github_data,
-                creds["github_token"],
-                creds["github_repo"],
+                creds["github_token"].strip(),
+                creds["github_repo"].strip(),
             )
             all_items.extend(gh_items)
             print(f"GitHub: {len(gh_items)} items")
@@ -41,10 +41,10 @@ async def start_indexing(project_id: str):
             jira_items = await asyncio.get_event_loop().run_in_executor(
                 None,
                 fetch_jira_data,
-                creds["jira_url"],
-                creds["jira_email"],
-                creds["jira_token"],
-                creds["jira_project"],
+                creds["jira_url"].strip(),
+                creds["jira_email"].strip() if creds.get("jira_email") else "",
+                creds["jira_token"].strip(),
+                creds["jira_project"].strip() if creds.get("jira_project") else "",
             )
             all_items.extend(jira_items)
             print(f"Jira: {len(jira_items)} items")
@@ -55,8 +55,8 @@ async def start_indexing(project_id: str):
             slack_items = await asyncio.get_event_loop().run_in_executor(
                 None,
                 fetch_slack_data,
-                creds["slack_token"],
-                creds["slack_channel"],
+                creds["slack_token"].strip(),
+                creds["slack_channel"].strip(),
             )
             all_items.extend(slack_items)
             print(f"Slack: {len(slack_items)} items")

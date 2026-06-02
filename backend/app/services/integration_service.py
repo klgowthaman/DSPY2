@@ -37,9 +37,9 @@ async def update_github(project_id: str, data: GitHubIntegration):
     await _get_or_create_integration(project_id)
     update = {}
     if data.github_token:
-        update["github_token_encrypted"] = encrypt(data.github_token)
+        update["github_token_encrypted"] = encrypt(data.github_token.strip())
     if data.github_repo:
-        update["github_repo"] = data.github_repo
+        update["github_repo"] = data.github_repo.strip()
     if update:
         await db.integrations.update_one({"project_id": pid}, {"$set": update})
     return await get_integration(project_id)
@@ -51,13 +51,13 @@ async def update_jira(project_id: str, data: JiraIntegration):
     await _get_or_create_integration(project_id)
     update = {}
     if data.jira_token:
-        update["jira_token_encrypted"] = encrypt(data.jira_token)
+        update["jira_token_encrypted"] = encrypt(data.jira_token.strip())
     if data.jira_url:
-        update["jira_url"] = data.jira_url
+        update["jira_url"] = data.jira_url.strip()
     if data.jira_email:
-        update["jira_email"] = data.jira_email
+        update["jira_email"] = data.jira_email.strip()
     if data.jira_project:
-        update["jira_project"] = data.jira_project
+        update["jira_project"] = data.jira_project.strip()
     if update:
         await db.integrations.update_one({"project_id": pid}, {"$set": update})
     return await get_integration(project_id)
@@ -69,9 +69,9 @@ async def update_slack(project_id: str, data: SlackIntegration):
     await _get_or_create_integration(project_id)
     update = {}
     if data.slack_token:
-        update["slack_token_encrypted"] = encrypt(data.slack_token)
+        update["slack_token_encrypted"] = encrypt(data.slack_token.strip())
     if data.slack_channel:
-        update["slack_channel"] = data.slack_channel
+        update["slack_channel"] = data.slack_channel.strip()
     if update:
         await db.integrations.update_one({"project_id": pid}, {"$set": update})
     return await get_integration(project_id)

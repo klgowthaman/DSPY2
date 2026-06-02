@@ -25,6 +25,8 @@ async def ask_question(
         error_msg_lower = error_msg.lower()
         if "404" in error_msg and "models/" in error_msg:
             detail = f"Model configuration error: {error_msg}. Please verify your Model name in LLM Settings (e.g. use 'models/gemini-2.5-flash' for Gemini, or 'gpt-4o-mini' for OpenAI)."
+        elif "denied access" in error_msg_lower or "denied_access" in error_msg_lower or "project has been denied" in error_msg_lower:
+            detail = "Google Gemini Access Denied: Your Google Cloud project has been denied access by Google. Please create a new project in Google AI Studio, generate a new API key, and update it in LLM Settings."
         elif "authentication" in error_msg_lower or "invalid_api_key" in error_msg_lower or "api key not valid" in error_msg_lower or "permissiondenied" in error_msg_lower or "permission_denied" in error_msg_lower:
             detail = "Authentication failed. Please verify your API Key in LLM Settings."
         elif "quota" in error_msg_lower or "billing" in error_msg_lower or "resourceexhausted" in error_msg_lower or "429" in error_msg_lower:

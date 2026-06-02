@@ -70,15 +70,49 @@ class InstitutionalMemoryAgent:
 
     def _retrieve(self, query: str) -> str:
         results = query_collection(self.project_id, query, n_results=8)
-        if not results:
-            return "No relevant context found in the knowledge base. The project may not have been indexed yet."
+        
         parts = []
-        for i, r in enumerate(results, 1):
-            parts.append(
-                f"[Source {i}] {r['source']} ({r['source_type']})\n"
-                f"URL: {r.get('source_url', 'N/A')}\n"
-                f"Content: {r['content'][:800]}\n"
-            )
+        if results:
+            for i, r in enumerate(results, 1):
+                parts.append(
+                    f"[Source {i}] {r['source']} ({r['source_type']})\n"
+                    f"URL: {r.get('source_url', 'N/A')}\n"
+                    f"Content: {r['content']}\n"
+                )
+        
+        # Chronological Git Commit Hybrid Search
+        query_lower = query.lower()
+        git_keywords = ["commit", "git", "history", "log", "who wrote", "who did", "author", "change", "added", "created", "modified", "push", "version", "release"]
+        if any(kw in query_lower for kw in git_keywords):
+            from app.config import get_settings
+            import pymongo
+            from bson import ObjectId
+            
+            try:
+                settings = get_settings()
+                client = pymongo.MongoClient(settings.MONGO_URI, serverSelectionTimeoutMS=2000)
+                db = client[settings.DB_NAME]
+                # Commits are inserted latest-first, so the first 25 docs returned are the newest commits.
+                commits_cursor = db.knowledge_base.find({
+                    "project_id": ObjectId(self.project_id),
+                    "source_type": "github",
+                    "source": {"$regex": "^Commit "}
+                }).limit(25)
+                commits = list(commits_cursor)
+                if commits:
+                    parts.append("\n=== RECENT GITHUB COMMIT LOG (CHRONOLOGICAL, NEWEST FIRST) ===")
+                    for idx, c in enumerate(commits, 1):
+                        parts.append(
+                            f"Commit #{idx}: {c['source']}\n"
+                            f"Content: {c['content']}\n"
+                        )
+                    parts.append("==============================================================")
+            except Exception as db_err:
+                print(f"Error fetching commits for context: {db_err}")
+                
+        if not parts:
+            return "No relevant context found in the knowledge base. The project may not have been indexed yet."
+            
         return "\n\n".join(parts)
 
     def query(self, question: str) -> dict:

@@ -11,6 +11,8 @@ def fetch_github_data(token: str, repo_name: str) -> list[dict]:
     items = []
     if not token or not repo_name:
         return items
+    token = token.strip()
+    repo_name = repo_name.strip()
     try:
         g = get_github_client(token)
         repo = g.get_repo(repo_name)
@@ -20,20 +22,37 @@ def fetch_github_data(token: str, repo_name: str) -> list[dict]:
         for pr in repo.get_pulls(state="all"):
             if count >= 50:
                 break
+            state = pr.state
+            creator = pr.user.login if pr.user else "Unknown"
+            created_at = pr.created_at.isoformat() if pr.created_at else "N/A"
+            merged = pr.merged
+            merged_by = pr.merged_by.login if pr.merged_by else "N/A"
             body = pr.body or ""
             items.append({
                 "source": f"PR #{pr.number}: {pr.title}",
                 "source_type": "github",
                 "source_url": pr.html_url,
-                "content": f"PR #{pr.number}: {pr.title}\n\n{body}",
+                "content": (
+                    f"PR #{pr.number}: {pr.title}\n"
+                    f"State: {state} (Merged: {merged})\n"
+                    f"Creator: {creator}\n"
+                    f"Created At: {created_at}\n"
+                    f"Merged By: {merged_by}\n\n"
+                    f"Description:\n{body}"
+                ),
             })
             # PR comments
             for comment in pr.get_issue_comments():
+                comment_author = comment.user.login if comment.user else "Unknown"
+                comment_date = comment.created_at.isoformat() if comment.created_at else "N/A"
                 items.append({
                     "source": f"PR #{pr.number} comment",
                     "source_type": "github",
                     "source_url": pr.html_url,
-                    "content": comment.body or "",
+                    "content": (
+                        f"Comment on PR #{pr.number} by {comment_author} at {comment_date}:\n"
+                        f"{comment.body or ''}"
+                    ),
                 })
             count += 1
 
@@ -44,19 +63,35 @@ def fetch_github_data(token: str, repo_name: str) -> list[dict]:
                 break
             if issue.pull_request:
                 continue  # skip PRs already captured
+            state = issue.state
+            creator = issue.user.login if issue.user else "Unknown"
+            created_at = issue.created_at.isoformat() if issue.created_at else "N/A"
             body = issue.body or ""
+            labels = ", ".join([l.name for l in issue.labels]) if issue.labels else "None"
             items.append({
                 "source": f"Issue #{issue.number}: {issue.title}",
                 "source_type": "github",
                 "source_url": issue.html_url,
-                "content": f"Issue #{issue.number}: {issue.title}\n\n{body}",
+                "content": (
+                    f"Issue #{issue.number}: {issue.title}\n"
+                    f"State: {state}\n"
+                    f"Creator: {creator}\n"
+                    f"Created At: {created_at}\n"
+                    f"Labels: {labels}\n\n"
+                    f"Description:\n{body}"
+                ),
             })
             for comment in issue.get_comments():
+                comment_author = comment.user.login if comment.user else "Unknown"
+                comment_date = comment.created_at.isoformat() if comment.created_at else "N/A"
                 items.append({
                     "source": f"Issue #{issue.number} comment",
                     "source_type": "github",
                     "source_url": issue.html_url,
-                    "content": comment.body or "",
+                    "content": (
+                        f"Comment on Issue #{issue.number} by {comment_author} at {comment_date}:\n"
+                        f"{comment.body or ''}"
+                    ),
                 })
             count += 1
 
@@ -65,11 +100,26 @@ def fetch_github_data(token: str, repo_name: str) -> list[dict]:
         for commit in repo.get_commits():
             if count >= 100:
                 break
+            author_name = "Unknown"
+            author_email = "Unknown"
+            commit_date = "N/A"
+            if commit.commit.author:
+                author_name = commit.commit.author.name or "Unknown"
+                author_email = commit.commit.author.email or "Unknown"
+                if commit.commit.author.date:
+                    commit_date = commit.commit.author.date.isoformat()
+            
+            commit_msg = commit.commit.message or ""
             items.append({
                 "source": f"Commit {commit.sha[:8]}",
                 "source_type": "github",
                 "source_url": commit.html_url,
-                "content": commit.commit.message or "",
+                "content": (
+                    f"Commit SHA: {commit.sha}\n"
+                    f"Author: {author_name} ({author_email})\n"
+                    f"Date: {commit_date}\n"
+                    f"Message:\n{commit_msg}"
+                ),
             })
             count += 1
 

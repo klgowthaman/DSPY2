@@ -17,6 +17,7 @@ export default function Assistant() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [error, setError] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -27,6 +28,41 @@ export default function Assistant() {
       if (r.data.length > 0) setSelectedProject(r.data[0].id);
     });
   }, []);
+
+  useEffect(() => {
+    if (!selectedProject) {
+      setMessages([]);
+      return;
+    }
+
+    setHistoryLoading(true);
+    setError('');
+    api.get(`/query/history/${selectedProject}`)
+      .then((res) => {
+        const history = [...res.data].reverse();
+        const chatMessages: Message[] = [];
+        history.forEach((item: any) => {
+          chatMessages.push({
+            role: 'user',
+            content: item.question,
+          });
+          chatMessages.push({
+            role: 'assistant',
+            content: item.answer,
+            citations: item.citations,
+            confidence: item.confidence,
+          });
+        });
+        setMessages(chatMessages);
+      })
+      .catch((err) => {
+        console.error('Failed to load chat history:', err);
+        setError('Failed to load chat history.');
+      })
+      .finally(() => {
+        setHistoryLoading(false);
+      });
+  }, [selectedProject]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -132,14 +168,20 @@ export default function Assistant() {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
-          {messages.length === 0 && (
+          {historyLoading ? (
+            <div className="flex items-center justify-center h-full">
+              <div className="text-center">
+                <span className="text-xs text-muted animate-pulse">Loading chat history...</span>
+              </div>
+            </div>
+          ) : messages.length === 0 ? (
             <div className="flex items-center justify-center h-full">
               <div className="text-center">
                 <p className="text-sm text-muted">No conversation yet.</p>
                 <p className="text-xs text-muted-dark mt-1">Ask a question below to get started.</p>
               </div>
             </div>
-          )}
+          ) : null}
           {messages.map((m, i) => (
             <ChatMessage
               key={i}

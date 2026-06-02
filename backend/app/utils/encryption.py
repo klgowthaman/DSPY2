@@ -1,4 +1,4 @@
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from app.config import get_settings
 
 settings = get_settings()
@@ -25,4 +25,11 @@ def encrypt(value: str) -> str:
 def decrypt(token: str) -> str:
     if not token:
         return ""
-    return _get_fernet().decrypt(token.encode()).decode()
+    try:
+        return _get_fernet().decrypt(token.encode()).decode()
+    except InvalidToken:
+        raise ValueError(
+            "Encryption key mismatch: Unable to decrypt credentials. "
+            "Please re-enter or update your API Key or Integration Tokens in settings."
+        )
+

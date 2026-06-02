@@ -25,11 +25,12 @@ def fetch_slack_data(token: str, channel_id: str) -> list[dict]:
             if not text:
                 continue
             ts = msg.get("ts", "")
+            user_id = msg.get("user", "Unknown User")
             items.append({
                 "source": f"Slack #{channel_name}",
                 "source_type": "slack",
                 "source_url": f"https://slack.com/archives/{channel_id}/p{ts.replace('.', '')}",
-                "content": text,
+                "content": f"Slack Message in #{channel_name} by {user_id} at timestamp {ts}:\n{text}",
             })
             # Thread replies
             if msg.get("reply_count", 0) > 0:
@@ -37,12 +38,14 @@ def fetch_slack_data(token: str, channel_id: str) -> list[dict]:
                     replies = client.conversations_replies(channel=channel_id, ts=ts)
                     for reply in replies.get("messages", [])[1:]:  # skip parent
                         reply_text = reply.get("text", "").strip()
+                        reply_user = reply.get("user", "Unknown User")
+                        reply_ts = reply.get("ts", "")
                         if reply_text:
                             items.append({
-                                "source": f"Slack #{channel_name} thread",
+                                "source": f"Slack #{channel_name} thread reply",
                                 "source_type": "slack",
                                 "source_url": f"https://slack.com/archives/{channel_id}/p{ts.replace('.', '')}",
-                                "content": reply_text,
+                                "content": f"Thread Reply in #{channel_name} by {reply_user} at timestamp {reply_ts}:\n{reply_text}",
                             })
                 except SlackApiError:
                     pass
